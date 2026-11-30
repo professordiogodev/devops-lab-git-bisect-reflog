@@ -21,25 +21,73 @@ Three levels, one repository. Each level has a boss question at the end.
 > - **Level 2:** rescue three "lost" commits using the reflog
 > - **Level 3:** move exactly one fix to the release branch with `git cherry-pick`
 
-**Time:** 45-60 min | **Cost:** free | **You need:** Git and Python 3 in your Ubuntu environment
+**Time:** 60 min | **Cost:** free | **You need:** Git and Python 3 in your Ubuntu environment
+
+> [!NOTE]
+> **New to these Git tools?** Each level gives you the commands, what Git prints and what it means. Your hashes (the codes like `0ba4732`) will differ from the examples; use your own.
+
+---
+
+## Before you start: four words
+
+| Word | What it means |
+|------|---------------|
+| **hash** | the unique name of a commit, like `0ba4732`. Git shows the first 7 characters; that is enough |
+| **HEAD** | "where you are now". `HEAD~39` means "39 commits before where I am" |
+| **detached HEAD** | you are looking at an old commit directly, not at a branch. Fine for looking; `git switch main` brings you back |
+| **exit code** | every program ends with a number: `0` means success, anything else means failure. `echo $?` prints the last one |
+
+**Bisect** finds the commit that broke something by cutting the history in half again and again, like guessing a number between 1 and 40 with "higher or lower":
+
+```text
+good ●──●──●──●──●──●──●──●──●──●──●──●──●──●──● bad
+                        ↑ test here: good or bad?   then only half is left
+```
 
 ---
 
 ## Level 0 - Boot the game
 
-Fork this repository, clone your fork, and run:
+Fork this repository, clone your fork, go into its folder and run the setup:
 
 ```bash
+cd devops-lab-git-bisect-reflog
 ./setup.sh
 ```
 
-You get `sandbox/clippy` with 40 commits on `main`, a `develop` branch and a `release/1.0` branch. Work in `sandbox/clippy` unless a level says otherwise.
+It ends with:
+
+```text
+Ready: /home/you/devops-lab-git-bisect-reflog/sandbox/clippy
+commits on main: 40
+```
+
+You get `sandbox/clippy` with 40 commits on `main`, a `develop` branch and a `release/1.0` branch. Go there; work in `sandbox/clippy` unless a level says "lab repo":
+
+```bash
+cd sandbox/clippy
+```
 
 Before you start, look around:
 
-1. Run `./test.sh` and read the failure message carefully.
-2. `git log --oneline` shows 40 commits. Skim the messages and **write your guess** for the guilty one. It is fine to be wrong, and it makes the next level funnier.
-3. The first commit ("Clippy baseline with tests") was green. Confirm it: check it out in detached HEAD (`git switch --detach HEAD~39`), run the test, and come back (`git switch main`).
+1. Run the project's test: `./test.sh`. It ends with:
+
+```text
+AssertionError: short codes must be 6 characters, got 7
+```
+
+Something made the short codes one character too long.
+
+2. `git log --oneline` shows the 40 commits, newest first. Skim the messages and **write your guess** for the guilty one. It is fine to be wrong, and it makes the next level funnier.
+3. The first commit ("Clippy baseline with tests") was green. Confirm it, then come back:
+
+```bash
+git switch --detach HEAD~39
+./test.sh
+git switch main
+```
+
+The middle line prints `all tests passed`.
 
 > **Predict** If you tested commits one by one from newest to oldest you might need up to 39 runs. If you cut the history in half each time, how many runs do 40 commits need at most? Write a number. It is your bet for Level 1.
 
@@ -49,43 +97,86 @@ Before you start, look around:
 
 <!-- gif: recon -->
 
-Play it by hand first:
+**Play it by hand first.** Tell Git where the search starts and ends:
 
 ```bash
 git bisect start
-git bisect bad                    # the commit you are on is broken
+git bisect bad                    # the commit you are on now is broken
 git bisect good HEAD~39           # the baseline was fine
 ```
 
-Git checks out a commit in the middle. Run `./test.sh` yourself, then tell Git `git bisect good` or `git bisect bad`. Repeat until Git prints "is the first bad commit". Count the steps and compare them with your bet.
+Git jumps to a commit in the middle and prints it, for example `[13554e5...] Add metrics endpoint`. Now repeat:
 
-Now the speed run, **fully automatic**, because the test already returns the right exit code:
+1. `./test.sh`
+2. If it says `all tests passed`, type `git bisect good`. If it shows the `AssertionError`, type `git bisect bad`.
+
+Each answer halves the search. When Git prints `... is the first bad commit`, it has found it. Count the steps and compare them with your bet. Then leave the search:
 
 ```bash
 git bisect reset
+```
+
+**Now the speed run, fully automatic.** `git bisect run` runs the test itself at every step and reads its exit code (0 = good, anything else = bad):
+
+```bash
 git bisect start HEAD HEAD~39
 git bisect run ./test.sh
 ```
 
-Save your score: run `git bisect log`, then write the **short hash** of the guilty commit into a file called `culprit.txt` in the **lab repo root** (not in the sandbox). Finish with `git bisect reset` to get back to `main`.
+It ends with:
 
-> **Think** *Boss question.* Look at the guilty commit with `git show`. Its message says "readability". What does that tell you about trusting commit messages, and what would have caught the bug before it reached `main`?
+```text
+0ba4732b13b3cd7f6ae8904b1d7830b6ff78992b is the first bad commit
+commit 0ba4732b13b3cd7f6ae8904b1d7830b6ff78992b
+Author: Tomas Costa <x@clippy.dev>
+```
+
+**Save your score.** Write the **short hash** of the guilty commit (the first 7 characters, from your own output) into `culprit.txt` in the **lab repo** folder, two levels up (`../..`), then end the bisect:
+
+```bash
+echo 0ba4732 > ../../culprit.txt
+git bisect reset
+```
+
+> **Think** *Boss question.* Look at the guilty commit with `git show 0ba4732` (your hash). Its message says "readability". What does that tell you about trusting commit messages, and what would have caught the bug before it reached `main`?
 
 ---
 
 ## Level 2 - Rescue: the work that "vanished"
 
-In the **lab repo** (not the sandbox), run:
+Go to the **lab repo** and run the accident:
 
 ```bash
+cd ../..
 ./oops.sh
+cd sandbox/clippy
 ```
 
-It creates a branch `premium` with three commits, then runs `git reset --hard main` on it. Go to the sandbox and look: `git log --oneline premium` shows nothing special. The work is "gone".
+It creates a branch `premium` with three commits, then runs `git reset --hard main` on it. Look: `git log --oneline premium` shows only `main`'s commits. The work is "gone".
 
-1. `git reflog` shows where `HEAD` has been. Also try `git reflog show premium`. Find the entry from **before** the reset.
-2. Create a new branch called `rescued` pointing at the last of the three lost commits.
-3. Check that all three "Add premium tier" commits are on `rescued`.
+**1. The reflog** remembers everywhere `HEAD` has been, even after a reset:
+
+```bash
+git reflog | head -6
+```
+
+```text
+c8aff25 HEAD@{0}: checkout: moving from premium to main
+c8aff25 HEAD@{1}: reset: moving to main
+efed003 HEAD@{2}: commit: Add premium tier: invoices
+a99ff30 HEAD@{3}: commit: Add premium tier: limits
+8ccf4b5 HEAD@{4}: commit: Add premium tier: plans
+```
+
+Read it from the bottom up: three commits, then the reset. The last commit before the reset (`Add premium tier: invoices`, `efed003` here) still exists. Try also `git reflog show premium`.
+
+**2. Rescue it** with a new branch that points at that commit:
+
+```bash
+git switch -c rescued efed003
+```
+
+**3. Check** that the three "Add premium tier" commits are on `rescued`: `git log --oneline rescued | head -4`. Then `git switch main`.
 
 > **Break it** *Boss question.* Git eventually deletes unreachable commits (`git gc`). Look up how long the reflog keeps entries by default (`git help gc`, search "gc.reflogExpire"). What does that tell you about how fast you must react?
 
@@ -95,21 +186,54 @@ It creates a branch `premium` with three commits, then runs `git reset --hard ma
 
 On `develop` the whitespace fix sits between two "WIP: ... do not release" commits. A merge of `develop` would ship the unfinished work to forty food trucks.
 
-1. Find the fix: `git log --oneline develop`.
-2. Switch to `release/1.0` and **cherry-pick** only that commit. Add `-x` so the new commit records where it came from.
-3. Compare the hashes of the original and the copy. Why are they different?
+**1. Find the fix:**
+
+```bash
+git log --oneline develop | head -3
+```
+
+```text
+c98de41 WIP: invoices, do not release
+be15414 fix: strip whitespace from submitted urls
+83dcb41 WIP: premium tier, do not release
+```
+
+**2. Copy only that commit** onto the release branch. `cherry-pick` copies one commit; `-x` adds a line to the message saying where it came from:
+
+```bash
+git switch release/1.0
+git cherry-pick -x be15414
+```
+
+It prints `[release/1.0 d0a7a37] fix: strip whitespace from submitted urls`.
+
+**3. Compare the hashes** of the original (`be15414`) and the copy (`d0a7a37` here). Why are they different? (Hint: what else does a commit record besides the change itself?) Look at the end of the copy's message: `git log -1`.
+
+Go back with `git switch main`.
 
 > **Think** *Boss question.* A half-finished edit is sitting in your working tree when the request arrives (imagine one). Which command parks it safely so you can switch branches, and which brings it back?
+
+> **Stuck?**
+>
+> | You see | It means | Do this |
+> |---------|----------|---------|
+> | `You are in 'detached HEAD' state` | normal during bisect and after `--detach` | `git switch main` (after `git bisect reset` if a bisect runs) |
+> | `./test.sh: No such file or directory` | you are in the lab repo, not the sandbox | `cd sandbox/clippy` |
+> | `./oops.sh: No such file or directory` | you are in the sandbox | `cd ../..` |
+> | `fatal: a branch named 'rescued' already exists` | you made it before | `git branch -D rescued` and create it again from the right hash |
+> | `error: could not apply ...` during cherry-pick | the commit does not fit | `git cherry-pick --abort` and check you are on `release/1.0` |
 
 ---
 
 ## Final boss - Prove it
 
+From the **lab repo** folder:
+
 ```bash
 ./verify.sh
 ```
 
-All checks green means the festival opens on time.
+Each line starts with `PASS` or `FAIL`, grouped by level. All checks green means the festival opens on time.
 
 ---
 
