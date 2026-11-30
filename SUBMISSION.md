@@ -16,31 +16,19 @@ Answer in your own words. Where a question asks for output, paste it in a code b
 
 <!-- replace this line with your answer -->
 
-### Q2. Which commit broke the tests, and what did it change? Why did the tests of the commits *before* it still pass?
+### Q2. You lost three commits with `git reset --hard`. Paste the `git reflog` lines that let you find them. How long does Git keep that safety net?
 
 **Your answer:**
 
 <!-- replace this line with your answer -->
 
-### Q3. You lost three commits with `git reset --hard`. Paste the `git reflog` lines that let you find them. How long does Git keep that safety net?
+### Q3. Paste the output of `./verify.sh`. It must end with **ALL CHECKS PASSED**.
 
 **Your answer:**
 
 <!-- replace this line with your answer -->
 
-### Q4. What is the difference between `git cherry-pick` and `git merge`? Why did the cherry-picked commit get a new hash?
-
-**Your answer:**
-
-<!-- replace this line with your answer -->
-
-### Q5. Paste the output of `./verify.sh`. It must end with **ALL CHECKS PASSED**.
-
-**Your answer:**
-
-<!-- replace this line with your answer -->
-
-### Q6. **Tear down.** Paste the output of `./verify-teardown.sh`. It must end with **TEARDOWN VERIFIED**.
+### Q4. **Tear down.** Paste the output of `./verify-teardown.sh`. It must end with **TEARDOWN VERIFIED**.
 
 **Your answer:**
 
