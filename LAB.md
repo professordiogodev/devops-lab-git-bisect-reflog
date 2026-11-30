@@ -7,7 +7,7 @@ MISSION BRIEFING - Operation Green Build
 Festival day : 40 food trucks print a Clippy QR code on their menu boards
 Status       : the nightly tests are RED
 Squad        : you, one release manager, two developers
-Levels       : 3          Time limit : 45-60 minutes          Lives : unlimited (git remembers)
+Levels       : 3          Time limit : 60 minutes             Lives : unlimited (git remembers)
 ```
 
 The nightly run was green last week. Since then, 40 commits landed from three people. The release manager's order: *"Find the commit that broke it. I am not reading 40 diffs."*
@@ -134,9 +134,12 @@ Author: Tomas Costa <x@clippy.dev>
 **Save your score.** Write the **short hash** of the guilty commit (the first 7 characters, from your own output) into `culprit.txt` in the **lab repo** folder, two levels up (`../..`), then end the bisect:
 
 ```bash
+git bisect log
 echo 0ba4732 > ../../culprit.txt
 git bisect reset
 ```
+
+`git bisect log` prints the whole search, step by step: copy it now, your submission needs it (after `reset` it is gone).
 
 > **Think** *Boss question.* Look at the guilty commit with `git show 0ba4732` (your hash). Its message says "readability". What does that tell you about trusting commit messages, and what would have caught the bug before it reached `main`?
 
