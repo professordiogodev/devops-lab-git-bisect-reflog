@@ -1,20 +1,14 @@
 # LAB | Git: Who Broke the Build?
 
+**In short:** three short Git rescue missions in one repository: find which of 40 commits broke the tests, bring back work a teammate thought was deleted, and copy one single fix to the release branch.
+
+| You start with | You finish with |
+|----------------|-----------------|
+| failing tests, a branch that looks empty, and a fix stuck on `develop` | the guilty commit found with `git bisect`, the lost commits back, the fix on `release/1.0`, and a green `verify.sh` |
+
 ## The situation
 
-```text
-MISSION BRIEFING - Operation Green Build
-Festival day : 40 food trucks print a Clippy QR code on their menu boards
-Status       : the nightly tests are RED
-Squad        : you, one release manager, two developers
-Levels       : 3          Time limit : 60 minutes             Lives : unlimited (git remembers)
-```
-
-The nightly run was green last week. Since then, 40 commits landed from three people. The release manager's order: *"Find the commit that broke it. I am not reading 40 diffs."*
-
-While you work, a developer calls in panic: *"I ran the wrong command and my premium-tier branch is empty. Three days of work!"* And before the festival opens, one small fix from `develop` must reach `release/1.0`, **without** the unfinished work next to it.
-
-Three levels, one repository. Each level has a boss question at the end.
+It is festival day and the nightly tests are red. Since last week's green run, 40 commits landed, and nobody wants to read 40 diffs. While you search, a developer calls: their `premium` branch is suddenly empty. And before the festival opens, one fix must reach `release/1.0` without the unfinished work next to it. Three levels, each with a boss question at the end.
 
 > **Your mission**
 > - **Level 1:** find the guilty commit automatically with `git bisect`
