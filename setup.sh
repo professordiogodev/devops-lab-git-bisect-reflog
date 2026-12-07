@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Creates the Clippy repository with 40 commits in ./sandbox/clippy (re-run to start over).
 set -euo pipefail
+if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ]; then echo "Run this without sudo: ./setup.sh (with sudo, the files it creates belong to root)." >&2; exit 1; fi
 cd "$(dirname "$0")"
 rm -rf sandbox; mkdir -p sandbox/clippy; cd sandbox/clippy
 git init -q -b main; git config commit.gpgsign false

@@ -49,6 +49,8 @@ cd devops-lab-git-bisect-reflog
 ./setup.sh
 ```
 
+Run it **without** `sudo`.
+
 It ends with:
 
 ```text
